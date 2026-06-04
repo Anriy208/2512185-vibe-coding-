@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>批量生成素材 - 电商运营素材工作台</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        .generate-container {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+            margin: 30px 0;
+        }
+        
+        .product-selection {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            max-height: 600px;
+            overflow-y: auto;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+        
+        .product-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .product-item:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .product-item.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .product-checkbox {
+            margin-right: 12px;
+        }
+        
+        .product-info {
+            flex: 1;
+        }
+        
+        .product-name {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 3px;
+            color: #2c3e50;
+        }
+        
+        .product-category {
+            font-size: 12px;
+            color: #6c757d;
+        }
+        
+        .generate-options {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+        
+        .option-group {
+            margin-bottom: 25px;
+        }
+        
+        .option-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-size: 16px;
+        }
+        
+        .template-select {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .template-option {
+            padding: 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .template-option:hover {
+            border-color: #667eea;
+        }
+        
+        .template-option.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .result-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .result-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .result-preview {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .preview-image {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            font-size: 14px;
+            min-height: 150px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .result-copy {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            margin-bottom: 15px;
+        }
+        
+        .result-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .batch-actions {
+            display: flex;
+            gap: 15px;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+        
+        .ai-generation-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+        
+        .ai-style-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .ai-style-option {
+            padding: 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+        
+        .ai-style-option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .ai-style-option.selected {
+            border-color: #667eea;
+            background: #e3f2fd;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.2);
+        }
+        
+        .ai-prompt-input {
+            margin: 20px 0;
+        }
+        
+        .ai-prompt-input textarea {
+            width: 100%;
+            min-height: 80px;
+            padding: 15px;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            resize: vertical;
+        }
+        
+        .ai-result {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #28a745;
+        }
+        
+        .ai-loading {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+        
+        .ai-loading-spinner {
+            font-size: 48px;
+            margin-bottom: 15px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .progress-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+        
+        .progress-bar {
+            background: #e9ecef;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">🚀 电商运营素材工作台</div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="index.html">首页</a></li>
+                <li class="nav-item"><a href="batch-import.html">批量导入</a></li>
+                <li class="nav-item"><a href="batch-generate.html" class="active">批量生成</a></li>
+                <li class="nav-item"><a href="template-library.html">模板库</a></li>
+                <li class="nav-item"><a href="material-library.html">素材库</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 页面头部 -->
+    <div class="page-header">
+        <div class="container">
+            <h1>批量生成素材</h1>
+            <p>选择商品并配置参数，一键生成主图和文案</p>
+        </div>
+    </div>
+
+    <!-- 主要内容 -->
+    <div class="container">
+        <div class="generate-container">
+            <!-- 商品选择侧边栏 -->
+            <div class="product-selection">
+                <h3 style="margin-bottom: 20px; color: #2c3e50;">选择商品</h3>
+                
+                <div style="margin-bottom: 15px;">
+                    <button class="btn btn-sm btn-secondary" onclick="selectAllProducts()">全选</button>
+                    <button class="btn btn-sm btn-secondary" onclick="deselectAllProducts()">全不选</button>
+                    <span style="margin-left: 10px; font-size: 12px; color: #6c757d;">
+                        已选择 <span id="selected-count">0</span> 个商品
+                    </span>
+                </div>
+                
+                <div id="product-list">
+                    <!-- 商品列表将通过JavaScript动态生成 -->
+                </div>
+                
+                <div id="empty-products" class="empty-state" style="display: none;">
+                    <div class="empty-icon">📦</div>
+                    <h3>暂无商品数据</h3>
+                    <p>请先导入商品数据或使用测试数据</p>
+                    <button class="btn btn-primary mt-2" onclick="window.location.href='batch-import.html'">
+                        去导入商品
+                    </button>
+                </div>
+            </div>
+
+            <!-- 生成区域 -->
+            <div>
+                <!-- 生成选项 -->
+                <div class="generate-options">
+                    <h3 style="margin-bottom: 25px; color: #2c3e50;">生成配置</h3>
+                    
+                    <div class="option-group">
+                        <div class="option-title">选择模板</div>
+                        <div class="template-select">
+                            <div class="template-option selected" data-template="default" onclick="selectTemplate('default')">
+                                <div style="font-size: 24px; margin-bottom: 10px;">🎯</div>
+                                <div style="font-weight: bold;">默认模板</div>
+                                <div style="font-size: 12px; color: #6c757d;">智能匹配最佳样式</div>
+                            </div>
+                            <div class="template-option" data-template="professional" onclick="selectTemplate('professional')">
+                                <div style="font-size: 24px; margin-bottom: 10px;">💼</div>
+                                <div style="font-weight: bold;">专业商务</div>
+                                <div style="font-size: 12px; color: #6c757d;">适合正式场合</div>
+                            </div>
+                            <div class="template-option" data-template="casual" onclick="selectTemplate('casual')">
+                                <div style="font-size: 24px; margin-bottom: 10px;">😊</div>
+                                <div style="font-weight: bold;">轻松日常</div>
+                                <div style="font-size: 12px; color: #6c757d;">适合社交媒体</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="option-group">
+                        <div class="option-title">输出设置</div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="generate-image" checked> 生成主图
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="generate-copy" checked> 生成文案
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="save-to-library" checked> 保存到素材库
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="auto-download"> 自动下载
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 批量操作 -->
+                <div class="batch-actions">
+                    <button class="btn btn-primary" onclick="generateBatch()">
+                        🚀 生成选中商品素材
+                    </button>
+                    <button class="btn btn-secondary" onclick="previewResults()">
+                        👀 预览生成结果
+                    </button>
+                    <button class="btn btn-warning" onclick="useTestData()">
+                        📊 使用测试数据
+                    </button>
+                </div>
+
+                <!-- AI智能文案生成 -->
+                <div class="ai-generation-section">
+                    <h3 style="margin-bottom: 20px; color: #2c3e50;">🤖 AI智能文案生成</h3>
+                    
+                    <div class="option-group">
+                        <div class="option-title">选择文案风格</div>
+                        <div class="ai-style-options">
+                            <div class="ai-style-option selected" data-style="douyin" onclick="selectAIStyle('douyin')">
+                                <div style="font-size: 24px; margin-bottom: 10px;">🎵</div>
+                                <div style="font-weight: bold;">抖音爆款</div>
+                                <div style="font-size: 12px; color: #6c757d;">热门话题+互动引导</div>
+                            </div>
+                            <div class="ai-style-option" data-style="professional" onclick="selectAIStyle('professional')">
+                                <div style="font-size: 24px; margin-bottom: 10px;">💼</div>
+                                <div style="font-weight: bold;">专业商务</div>
+                                <div style="font-size: 12px; color: #6c757d;">品牌背书+专业术语</div>
+                            </div>
+                            <div class="ai-style-option" data-style="casual" onclick="selectAIStyle('casual')">
+                                <div style="font-size: 24px; margin-bottom: 10px;">😊</div>
+                                <div style="font-weight: bold;">轻松日常</div>
+                                <div style="font-size: 12px; color: #6c757d;">生活化语言+情感共鸣</div>
+                            </div>
+                            <div class="ai-style-option" data-style="promotional" onclick="selectAIStyle('promotional')">
+                                <div style="font-size: 24px; margin-bottom: 10px;">🔥</div>
+                                <div style="font-weight: bold;">促销引流</div>
+                                <div style="font-size: 12px; color: #6c757d;">限时优惠+紧迫感</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="ai-prompt-input">
+                        <label style="display: block; margin-bottom: 10px; font-weight: bold;">💡 自定义提示词（可选）</label>
+                        <textarea id="ai-prompt" placeholder="例如：突出产品的环保特性，强调性价比优势..."></textarea>
+                    </div>
+                    
+                    <div style="text-align: center; margin: 25px 0;">
+                        <button class="btn btn-success" onclick="generateAICopy()" style="padding: 12px 30px; font-size: 16px;">
+                            🚀 AI智能生成文案
+                        </button>
+                    </div>
+                    
+                    <div id="ai-result-container" style="display: none;">
+                        <div class="ai-result">
+                            <h4 style="margin-bottom: 15px; color: #28a745;">✅ AI生成结果</h4>
+                            <div id="ai-generated-content" style="white-space: pre-wrap; line-height: 1.6;"></div>
+                            <div class="material-actions" style="margin-top: 20px;">
+                                <button class="btn btn-primary btn-sm" onclick="applyAICopy()">应用文案</button>
+                                <button class="btn btn-secondary btn-sm" onclick="regenerateAICopy()">重新生成</button>
+                                <button class="btn btn-warning btn-sm" onclick="saveAICopy()">保存模板</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="ai-loading" class="ai-loading" style="display: none;">
+                        <div class="ai-loading-spinner">⏳</div>
+                        <h4>AI正在创作中...</h4>
+                        <p>请稍候，我们正在为您生成优质的电商文案</p>
+                    </div>
+                </div>
+
+                <!-- 生成进度 -->
+                <div id="progress-section" class="progress-section" style="display: none;">
+                    <h4 style="margin-bottom: 15px; color: #2c3e50;">⏳ 生成进度</h4>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 14px; color: #6c757d;">
+                        <span id="progress-text">准备开始...</span>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                </div>
+
+                <!-- 生成结果 -->
+                <div id="generation-results">
+                    <div class="empty-state">
+                        <div class="empty-icon">🎨</div>
+                        <h3>等待生成素材</h3>
+                        <p>选择商品并点击生成按钮开始创建营销素材</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedProducts = [];
+        let currentTemplate = 'default';
+        let products = [];
+
+        // 初始化页面
+        function init() {
+            loadProducts();
+            renderProductList();
+            
+            // 检查URL参数，如果是测试模式，自动使用测试数据
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('test') === 'true') {
+                useTestData();
+            }
+        }
+
+        // 加载商品数据
+        function loadProducts() {
+            // 从本地存储加载商品数据
+            const storedProducts = localStorage.getItem('es_products');
+            if (storedProducts) {
+                products = JSON.parse(storedProducts);
+            }
+            
+            // 如果没有商品数据，显示空状态
+            if (products.length === 0) {
+                document.getElementById('empty-products').style.display = 'block';
+                document.getElementById('product-list').style.display = 'none';
+            }
+        }
+
+        // 渲染商品列表
+        function renderProductList() {
+            const container = document.getElementById('product-list');
+            const emptyState = document.getElementById('empty-products');
+            
+            if (products.length === 0) {
+                container.innerHTML = '';
+                emptyState.style.display = 'block';
+                container.style.display = 'none';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            container.style.display = 'block';
+            container.innerHTML = '';
+            
+            products.forEach(product => {
+                const item = document.createElement('div');
+                item.className = 'product-item';
+                item.innerHTML = `
+                    <input type="checkbox" class="product-checkbox" value="${product.id}" onchange="toggleProductSelection('${product.id}')">
+                    <div class="product-info">
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-category">${product.category} · ${product.brand || '无品牌'}</div>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+            
+            updateSelectedCount();
+        }
+
+        // 切换商品选择
+        function toggleProductSelection(productId) {
+            const index = selectedProducts.indexOf(productId);
+            if (index > -1) {
+                selectedProducts.splice(index, 1);
+            } else {
+                selectedProducts.push(productId);
+            }
+            
+            updateProductSelectionUI();
+            updateSelectedCount();
+        }
+
+        // 更新商品选择UI
+        function updateProductSelectionUI() {
+            document.querySelectorAll('.product-item').forEach(item => {
+                const checkbox = item.querySelector('.product-checkbox');
+                if (selectedProducts.includes(checkbox.value)) {
+                    item.classList.add('selected');
+                    checkbox.checked = true;
+                } else {
+                    item.classList.remove('selected');
+                    checkbox.checked = false;
+                }
+            });
+        }
+
+        // 更新选中数量
+        function updateSelectedCount() {
+            document.getElementById('selected-count').textContent = selectedProducts.length;
+        }
+
+        // 全选商品
+        function selectAllProducts() {
+            selectedProducts = products.map(p => p.id);
+            updateProductSelectionUI();
+            updateSelectedCount();
+        }
+
+        // 全不选商品
+        function deselectAllProducts() {
+            selectedProducts = [];
+            updateProductSelectionUI();
+            updateSelectedCount();
+        }
+
+        // 选择模板
+        function selectTemplate(template) {
+            currentTemplate = template;
+            
+            // 更新UI
+            document.querySelectorAll('.template-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            document.querySelector(`[data-template="${template}"]`).classList.add('selected');
+        }
+
+        // 使用测试数据
+        function useTestData() {
+            // 创建测试商品数据
+            const testProducts = [
+                {id: 'test-1', name: '纯棉简约T恤', category: '服装', brand: '优衣库', price: '79元'},
+                {id: 'test-2', name: '缓震跑步鞋', category: '鞋类', brand: '耐克', price: '399元'},
+                {id: 'test-3', name: '无线蓝牙耳机', category: '数码', brand: '苹果', price: '1299元'},
+                {id: 'test-4', name: '补水保湿面膜', category: '美妆', brand: 'SK-II', price: '199元'},
+                {id: 'test-5', name: '有机坚果礼盒', category: '食品', brand: '三只松鼠', price: '89元'}
+            ];
+            
+            products = testProducts;
+            localStorage.setItem('es_products', JSON.stringify(products));
+            
+            // 自动全选测试商品
+            selectAllProducts();
+            
+            // 重新渲染商品列表
+            renderProductList();
+            
+            alert('✅ 测试数据加载成功！已选择5个测试商品。');
+        }
+
+        // 批量生成
+        function generateBatch() {
+            if (selectedProducts.length === 0) {
+                alert('❌ 请先选择要生成素材的商品');
+                return;
+            }
+            
+            const generateImage = document.getElementById('generate-image').checked;
+            const generateCopy = document.getElementById('generate-copy').checked;
+            
+            if (!generateImage && !generateCopy) {
+                alert('❌ 请至少选择一种生成类型（主图或文案）');
+                return;
+            }
+            
+            // 显示进度条
+            document.getElementById('progress-section').style.display = 'block';
+            
+            // 显示生成中状态
+            const resultsContainer = document.getElementById('generation-results');
+            resultsContainer.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">⏳</div>
+                    <h3>正在生成素材...</h3>
+                    <p>已选择 ${selectedProducts.length} 个商品，请稍候</p>
+                </div>
+            `;
+            
+            // 开始生成过程
+            startGenerationProcess();
+        }
+
+        // 开始生成过程
+        function startGenerationProcess() {
+            const selectedProductsData = products.filter(p => selectedProducts.includes(p.id));
+            const total = selectedProductsData.length;
+            let processed = 0;
+            
+            // 更新进度
+            function updateProgress() {
+                processed++;
+                const percent = Math.round((processed / total) * 100);
+                
+                document.getElementById('progress-fill').style.width = percent + '%';
+                document.getElementById('progress-percent').textContent = percent + '%';
+                document.getElementById('progress-text').textContent = `正在处理第 ${processed} 个商品...`;
+                
+                if (processed === total) {
+                    setTimeout(() => {
+                        showGenerationResults(selectedProductsData);
+                    }, 500);
+                }
+            }
+            
+            // 模拟生成过程
+            selectedProductsData.forEach((product, index) => {
+                setTimeout(() => {
+                    // 模拟生成时间
+                    updateProgress();
+                }, index * 300);
+            });
+        }
+
+        // 显示生成结果
+        function showGenerationResults(products) {
+            const resultsContainer = document.getElementById('generation-results');
+            
+            let html = '<div class="results-grid">';
+            
+            products.forEach(product => {
+                // 生成主图预览（模拟）
+                const imagePreview = generateImagePreview(product);
+                
+                // 生成文案
+                const copyContent = generateCopyContent(product);
+                
+                html += `
+                    <div class="result-card">
+                        <div class="result-header">
+                            <h4>${product.name}</h4>
+                            <span style="background: #667eea; color: white; padding: 4px 12px; border-radius: 15px; font-size: 12px;">
+                                ${product.category}
+                            </span>
+                        </div>
+                        
+                        <div class="result-preview">
+                            <div class="preview-image">
+                                ${imagePreview}
+                            </div>
+                        </div>
+                        
+                        <div class="result-copy">
+                            ${copyContent}
+                        </div>
+                        
+                        <div class="result-actions">
+                            <button class="btn btn-primary btn-sm" onclick="downloadResult('${product.id}')">下载</button>
+                            <button class="btn btn-secondary btn-sm" onclick="saveAsTemplate('${product.id}')">保存模板</button>
+                            <button class="btn btn-warning btn-sm" onclick="regenerate('${product.id}')">重新生成</button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            resultsContainer.innerHTML = html;
+            
+            // 隐藏进度条
+            document.getElementById('progress-section').style.display = 'none';
+            
+            alert(`✅ 成功为 ${products.length} 个商品生成素材`);
+        }
+
+        // 生成主图预览
+        function generateImagePreview(product) {
+            return `
+                <div style="padding: 20px; text-align: center;">
+                    <div style="font-size: 24px; margin-bottom: 10px;">🖼️</div>
+                    <div style="font-weight: bold; margin-bottom: 5px;">${product.name}</div>
+                    <div style="font-size: 12px; color: #6c757d;">主图草稿预览</div>
+                    <div style="margin-top: 10px; font-size: 12px; color: #adb5bd;">
+                        尺寸：800×800px<br>
+                        包含基础卖点
+                    </div>
+                </div>
+            `;
+        }
+
+        // 生成文案内容
+        function generateCopyContent(product) {
+            const templates = {
+                default: `🔥 ${product.name}｜限时特惠${product.price}
+
+💎 核心卖点：
+✅ 优质材质 ✅ 舒适设计 ✅ 性价比高
+
+🎯 适合人群：广泛适用
+💰 ${product.price} 立即抢购
+
+👇 点击了解更多详情`,
+                
+                professional: `【${product.name}】${product.brand}正品推荐
+
+产品特点：
+• 专业${product.category}设计
+• ${product.brand}品质保证
+• 适合商务场合使用
+
+立即选购，享受专业体验！`,
+                
+                casual: `发现超棒的${product.name}！
+
+✨ 为什么推荐：
+😊 日常使用超方便
+🏠 适合各种场景
+👥 大家都说好
+
+${product.price ? `💸 现在只要：${product.price}` : '💕 真心推荐'}
+
+#好物分享 #${product.category}`
+            };
+            
+            return templates[currentTemplate] || templates.default;
+        }
+
+        // 下载结果
+        function downloadResult(productId) {
+            alert(`开始下载商品 ${productId} 的素材包`);
+        }
+
+        // 保存为模板
+        function saveAsTemplate(productId) {
+            alert('已保存为模板，可在模板库中查看');
+        }
+
+        // 重新生成
+        function regenerate(productId) {
+            alert(`为商品 ${productId} 重新生成素材`);
+        }
+
+        // 预览结果
+        function previewResults() {
+            if (selectedProducts.length === 0) {
+                alert('请先选择商品');
+                return;
+            }
+            generateBatch();
+        }
+
+        // AI文案生成功能
+        let currentAIStyle = 'douyin';
+        let aiGeneratedContent = '';
+
+        // 选择AI风格
+        function selectAIStyle(style) {
+            currentAIStyle = style;
+            
+            // 更新UI
+            document.querySelectorAll('.ai-style-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            document.querySelector(`[data-style="${style}"]`).classList.add('selected');
+        }
+
+        // 生成AI文案
+        async function generateAICopy() {
+            if (selectedProducts.length === 0) {
+                alert('❌ 请先选择要生成文案的商品');
+                return;
+            }
+
+            // 获取选中的商品
+            const selectedProduct = products.find(p => p.id === selectedProducts[0]);
+            if (!selectedProduct) {
+                alert('❌ 未找到选中的商品信息');
+                return;
+            }
+
+            // 显示加载状态
+            document.getElementById('ai-loading').style.display = 'block';
+            document.getElementById('ai-result-container').style.display = 'none';
+
+            try {
+                // 调用DeepSeek AI API
+                const aiContent = await callDeepSeekAI(selectedProduct, currentAIStyle);
+                
+                // 显示生成结果
+                document.getElementById('ai-generated-content').textContent = aiContent;
+                document.getElementById('ai-result-container').style.display = 'block';
+                aiGeneratedContent = aiContent;
+                
+            } catch (error) {
+                console.error('AI生成失败:', error);
+                alert('❌ AI文案生成失败，请检查网络连接或稍后重试');
+            } finally {
+                // 隐藏加载状态
+                document.getElementById('ai-loading').style.display = 'none';
+            }
+        }
+
+        // 调用DeepSeek AI API
+        async function callDeepSeekAI(product, style) {
+            const apiKey = 'sk-cb371bf2e9384674a5e7a60cc439c5b8';
+            const apiUrl = 'https://api.deepseek.com/chat/completions';
+            
+            // 根据风格构建提示词
+            const prompt = buildAIPrompt(product, style);
+            
+            const requestBody = {
+                model: 'deepseek-v4-pro',
+                messages: [
+                    {
+                        role: 'system',
+                        content: '你是一名专业的电商文案策划师，擅长为不同平台和受众创作吸引人的营销文案。请根据商品信息和风格要求，创作高质量的电商文案。'
+                    },
+                    {
+                        role: 'user',
+                        content: prompt
+                    }
+                ],
+                thinking: { type: 'enabled' },
+                reasoning_effort: 'high',
+                stream: false,
+                temperature: 0.7,
+                max_tokens: 2000
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('API错误详情:', errorText);
+                    
+                    if (response.status === 401) {
+                        throw new Error('API认证失败，请检查API密钥是否正确');
+                    } else if (response.status === 429) {
+                        throw new Error('API调用频率限制，请稍后重试');
+                    } else {
+                        throw new Error(`API请求失败: ${response.status} - ${errorText}`);
+                    }
+                }
+
+                const data = await response.json();
+                
+                if (data.choices && data.choices.length > 0) {
+                    return data.choices[0].message.content;
+                } else {
+                    throw new Error('API返回数据格式异常');
+                }
+                
+            } catch (error) {
+                console.error('API调用异常:', error);
+                
+                // 如果是网络错误，提供更友好的提示
+                if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                    throw new Error('网络连接失败，请检查网络设置');
+                }
+                
+                throw error;
+            }
+        }
+
+        // 构建AI提示词
+        function buildAIPrompt(product, style) {
+            const customPrompt = document.getElementById('ai-prompt').value;
+            
+            let styleInstruction = '';
+            let outputFormat = '';
+            
+            switch (style) {
+                case 'douyin':
+                    styleInstruction = `你是一名抖音电商运营专家，请为商品创作抖音风格的爆款文案。要求：
+
+创作要求：
+1. 使用抖音热门话题标签和网络流行语
+2. 包含互动引导（如：评论区告诉我、点赞收藏等）
+3. 使用丰富的表情符号（🎯🔥💥✨💕）
+4. 突出产品独特卖点和用户痛点
+5. 适合15-30秒短视频口播
+6. 包含明确的行动号召（点击购买、立即下单等）
+
+文案结构：
+- 开头吸引注意力（疑问句、感叹句、痛点描述）
+- 中间展示产品卖点（使用对比、场景化描述）
+- 结尾引导互动和转化
+
+请使用抖音平台常见的语言风格，避免过于正式的表达。`;
+                    outputFormat = '请生成3-5条抖音风格的爆款文案，每条文案控制在50-80字，适合短视频口播，包含热门话题标签。';
+                    break;
+                    
+                case 'professional':
+                    styleInstruction = '创作专业商务风格的文案，要求：\n1. 使用专业术语和品牌背书\n2. 突出产品技术参数和优势\n3. 适合B2B场景和正式场合\n4. 体现专业性和可信度';
+                    outputFormat = '请生成3-5条专业商务风格的文案，每条文案控制在80-120字，体现专业性和可信度。';
+                    break;
+                    
+                case 'casual':
+                    styleInstruction = '创作轻松日常风格的文案，要求：\n1. 使用生活化语言和情感共鸣\n2. 强调用户体验和场景应用\n3. 适合社交媒体和朋友圈分享\n4. 体现亲和力和实用性';
+                    outputFormat = '请生成3-5条轻松日常风格的文案，每条文案控制在60-100字，适合社交媒体传播。';
+                    break;
+                    
+                case 'promotional':
+                    styleInstruction = '创作促销引流风格的文案，要求：\n1. 突出限时优惠和价格优势\n2. 营造紧迫感和稀缺性\n3. 包含明确的行动号召\n4. 适合大促活动和引流推广';
+                    outputFormat = '请生成3-5条促销引流风格的文案，每条文案控制在70-110字，突出优惠和紧迫感。';
+                    break;
+                default:
+                    styleInstruction = '创作通用的电商文案，突出产品核心卖点';
+                    outputFormat = '请生成3-5条通用电商文案，每条文案控制在80字左右。';
+            }
+
+            return `商品信息：
+商品名称：${product.name}
+商品品类：${product.category}
+品牌：${product.brand || '未指定'}
+价格：${product.price || '未指定'}
+适用人群：${product.audience || '未指定'}
+
+${styleInstruction}
+
+${customPrompt ? `额外要求：${customPrompt}\n` : ''}
+${outputFormat}
+
+请使用中文创作，确保文案真实可信，符合电商平台规范。`;
+        }
+
+        // 应用AI生成的文案
+        function applyAICopy() {
+            if (!aiGeneratedContent) {
+                alert('❌ 请先生成AI文案');
+                return;
+            }
+            
+            // 在实际实现中，这里会将文案应用到选中的商品
+            alert('✅ AI文案已应用到选中商品');
+            
+            // 可以在这里添加具体的应用逻辑
+            // 例如：更新商品文案，保存到本地存储等
+        }
+
+        // 重新生成AI文案
+        function regenerateAICopy() {
+            generateAICopy();
+        }
+
+        // 保存AI文案为模板
+        function saveAICopy() {
+            if (!aiGeneratedContent) {
+                alert('❌ 请先生成AI文案');
+                return;
+            }
+            
+            // 保存到模板库
+            const templateName = prompt('请输入模板名称：', `AI生成-${currentAIStyle}风格`);
+            if (templateName) {
+                // 实际实现中这里会保存到模板库
+                alert(`✅ 文案已保存为模板：${templateName}`);
+            }
+        }
+
+        // 页面加载完成后初始化
+        window.onload = init;
+    </script>
+</body>
+</html>
